@@ -1,0 +1,875 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>你的前世神话动物</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f7f3e8;color:#2c4b38;line-height:1.65;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:16px}
+.wrap{max-width:480px;margin:0 auto}
+.card{background:#fffdf7;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px #00000012}
+h1{font-size:24px;text-align:center;margin-bottom:8px}
+h2{font-size:18px;margin-bottom:6px}
+.meta{text-align:center;font-size:14px;color:#4a6b56;margin-bottom:16px}
+.intro{font-size:15px;margin-bottom:18px}
+.qnum{font-size:14px;color:#4a6b56;margin-bottom:10px}
+.qtext{font-size:17px;font-weight:600;margin-bottom:18px}
+.opt{display:block;width:100%;text-align:left;border:1px solid #d9e4dd;background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;font-size:16px;color:#2c4b38;cursor:pointer;min-height:48px}
+.opt.on{border-color:#2c4b38;background:#e5efe8;font-weight:600}
+.row{display:flex;gap:10px;margin-top:18px}
+button{font-size:16px;border-radius:12px;padding:14px;border:none;cursor:pointer;min-height:48px}
+.primary{flex:1;background:#3b6b4c;color:#fff}
+.ghost{flex:1;background:#688c77;color:#fff}
+button:disabled{background:#c3cfc8;color:#fff;cursor:not-allowed}
+.tip{background:#eef5f1;border-radius:12px;padding:14px;font-size:15px;margin-bottom:14px}
+.pairs{margin:8px 0 4px}
+.pair{display:flex;gap:10px;margin-bottom:10px}
+.pair button{flex:1;background:#fff;border:1px solid #d9e4dd;color:#2c4b38;font-weight:400}
+.pair button.on{border-color:#2c4b38;background:#e5efe8;font-weight:600}
+.pair-label{font-size:13px;color:#4a6b56;margin-bottom:6px}
+.signs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.signs button{background:#fff;border:1px solid #d9e4dd;color:#2c4b38;font-size:15px;padding:10px 6px}
+.signs button.on{border-color:#2c4b38;background:#e5efe8;font-weight:600}
+.card-result{border-left:4px solid #68967a;padding-left:12px;margin:16px 0}
+.kw{font-size:14px;font-weight:700;color:#3b6b4c;margin-bottom:6px}
+.art{display:flex;justify-content:center;margin:6px 0 12px}
+.pie{display:flex;gap:14px;align-items:center;margin:16px 0;padding-top:12px;border-top:1px dashed #d9e4dd}
+.pie svg{flex:0 0 auto}
+.pie figcaption{flex:1;min-width:0}
+.pie-title{font-size:13px;font-weight:700;color:#3b6b4c;margin-bottom:6px}
+.pie-legend{list-style:none;font-size:13px;color:#4a6b56;line-height:1.5}
+.pie-legend li{display:flex;align-items:center;gap:6px;opacity:.7}
+.pie-legend li.on{opacity:1;font-weight:600;color:#2c4b38}
+.pie-legend .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.radar{display:flex;flex-direction:column;align-items:center;margin:16px 0;padding-top:14px;border-top:1px dashed #d9e4dd}
+.radar-title{font-size:13px;font-weight:700;color:#3b6b4c;align-self:flex-start;margin-bottom:4px}
+.radar-note{font-size:12px;color:#6b8274;margin-top:4px;align-self:flex-start}
+.sec{margin-top:16px;padding-top:14px;border-top:1px dashed #d9e4dd}
+.sec h3{font-size:15px;color:#3b6b4c;margin-bottom:6px}
+.sec p{font-size:15px;margin-bottom:6px}
+.sec ul{margin:0 0 6px 18px;font-size:14px;color:#3c5a49}
+.tagline{display:inline-block;background:#e5efe8;color:#2c4b38;border-radius:999px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0}
+.rarity{background:#f6f0e0;border-radius:12px;padding:12px 14px;font-size:15px}
+.rarity b{font-size:19px;color:#8a6a24}
+.rarity .note{font-size:12px;color:#6b8274;margin-top:6px}
+.combo{font-size:14px;color:#4a6b56;margin-bottom:6px}
+.foot{font-size:12px;color:#6b8274;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<main id="app" class="wrap"></main>
+<script>
+/* @quiz-data-start */
+const QUIZ = {
+  "title": "你的前世神话动物",
+  "intro": "先选你的 MBTI 和星座，再做 24 道日常描述题。结果会给你一只前世神话动物：神话出处、气质解码、社交指南、趣味稀缺度、组合分析与多维图谱。前世设定是原创文学比喻，不构成对真实前世、命运或宗教的认定。",
+  "footer": "原创趣味设定，仅供娱乐与自我观察；神话出处见各条目",
+  "tieTip": "这次有几种神话动物同时命中，说明你身上同时留着几种老脾气。下面的档案可以一起看看。",
+  "allSameTip": "暂没有突出的单一倾向。这一轮没有区分出你的偏好，不代表你没有来历，也不代表八种都占满。",
+  "options": [
+    {
+      "label": "A 很不像我",
+      "score": 0
+    },
+    {
+      "label": "B 比较不像我",
+      "score": 1
+    },
+    {
+      "label": "C 一半一半",
+      "score": 2
+    },
+    {
+      "label": "D 比较像我",
+      "score": 3
+    },
+    {
+      "label": "E 很像我",
+      "score": 4
+    }
+  ],
+  "mbtiPairs": [
+    {
+      "label": "精力主要来自",
+      "a": "E 与人相处",
+      "b": "I 独处安静"
+    },
+    {
+      "label": "你更信任",
+      "a": "S 具体事实",
+      "b": "N 联想可能"
+    },
+    {
+      "label": "你做决定靠",
+      "a": "T 逻辑成立",
+      "b": "F 感受合适"
+    },
+    {
+      "label": "你更舒服的是",
+      "a": "J 提前定好",
+      "b": "P 保持弹性"
+    }
+  ],
+  "mbtiAxes": {
+    "E": "你的精力朝外，在人和现场里被点亮，先说出来再想清楚。",
+    "I": "你的精力朝内，需要独处把信息消化完，先想清楚再开口。",
+    "S": "你更信具体的事实和细节，喜欢能上手、能验证的东西。",
+    "N": "你更在意联系与可能，一句话能在你脑子里延伸出很多条线。",
+    "T": "判断时你先看是否成立、是否有效率，情绪放在后面处理。",
+    "F": "判断时你先看是否合适、会不会伤人，逻辑放在后面校准。",
+    "J": "你喜欢事情早点定下来，有安排才有安全感。",
+    "P": "你愿意留出弹性，觉得计划太死就没了余地。"
+  },
+  "signs": {
+    "白羊": "行动先于犹豫，想做的事会立刻推进一步。",
+    "金牛": "看重稳定与手感，认定的事愿意慢慢磨到满意。",
+    "双子": "注意力转移得快，对新鲜信息几乎没有抵抗力。",
+    "巨蟹": "对亲近的人很护，情绪先从感受出发。",
+    "狮子": "需要被看见，也愿意为自己的场面负责。",
+    "处女": "对细节有要求，习惯先把事情理清楚再交付。",
+    "天秤": "在意平衡与体面，做选择时先想各方是否都过得去。",
+    "天蝎": "投入很深，一旦认定就很少中途松手。",
+    "射手": "需要空间与远方，被限制住会明显不舒服。",
+    "摩羯": "看重长期结果，愿意为先难后易的路径付出。",
+    "水瓶": "保持一点距离观察，习惯从规则之外找解法。",
+    "双鱼": "感受力强，容易接住别人的情绪，也需要被接住。"
+  },
+  "results": [
+    {
+      "emoji": "🐉",
+      "name": "应龙·行雨",
+      "keywords": [
+        "统御",
+        "调度",
+        "扛事"
+      ],
+      "read": "前世设定：你是一条行云布雨的应龙，负责让该下雨的地方下雨。今生映照：你习惯先看全局——谁卡住了、哪里缺人，你比谁都清楚，于是常常自动把协调的活接过来。这种可靠让你变成被依赖的人，只是很少有人说“其实你可以不管”。",
+      "advice": "主动说出“这次我负责哪一块”，比全部包下来更容易长久。",
+      "remind": "被依赖久了，容易把“必须顶上”当成默认选项。",
+      "lore": "《山海经·大荒东经》《大荒北经》记有应龙，传说曾助黄帝战蚩尤、后助大禹治水；“行云布雨”是后世对其司雨职能的推演。",
+      "temperament": "胆汁质偏黏液质",
+      "temperamentNote": "能量大、启动稳，习惯先扛再调整；压力多来自“没人接手时必须顶上”。",
+      "social": {
+        "play": "能在混乱里立起秩序，让人知道下一步做什么。",
+        "avoid": "别把所有烂摊子都丢给你，还觉得理所当然。",
+        "tip": "先划出你负责的范围，再决定要不要兜底。"
+      },
+      "rarity": 12,
+      "mbtiLike": [
+        "ENTJ",
+        "ENFJ",
+        "ESTJ"
+      ],
+      "signLike": [
+        "白羊",
+        "狮子",
+        "摩羯"
+      ]
+    },
+    {
+      "emoji": "🦊",
+      "name": "九尾狐·化形",
+      "keywords": [
+        "机变",
+        "读懂",
+        "会说话"
+      ],
+      "read": "前世设定：你曾在青丘修出九尾，学会在人间换个面孔说话。今生映照：你读得懂场合，能在不同人面前切换语言，很少把气氛说死。这份机变救过很多场面，代价是别人偶尔会怀疑你有好几层心思。",
+      "advice": "在重要的关系里少用一点策略，多给一句实话。",
+      "remind": "变通太多时，别人会分不清哪一面才是你。",
+      "lore": "《山海经·南山经》记“青丘之山，有兽焉，其状如狐而九尾”；汉以后九尾狐形象逐渐分化，褒贬两种说法并存。",
+      "temperament": "多血质偏胆汁质",
+      "temperamentNote": "反应快、信息处理量大，靠变化获得安全感；被误解时不太愿意解释。",
+      "social": {
+        "play": "会说话、能救场，把尴尬变成玩笑。",
+        "avoid": "别因为一次变通就判定你不可信。",
+        "tip": "关键场合先把立场讲明，再谈怎么周旋。"
+      },
+      "rarity": 18,
+      "mbtiLike": [
+        "ENTP",
+        "ENFP",
+        "ESTP"
+      ],
+      "signLike": [
+        "双子",
+        "狮子",
+        "射手"
+      ]
+    },
+    {
+      "emoji": "🔥",
+      "name": "朱雀·燎原",
+      "keywords": [
+        "热烈",
+        "锋芒",
+        "重生"
+      ],
+      "read": "前世设定：你曾是镇守南方的朱雀，一身火色，出场就是焦点。今生映照：你做事的强度很难被忽视，喜欢的东西会投入得彻底，不喜欢的一眼就看得出来。这种亮度很吸引人，也容易把身边安静的人照得有点累。",
+      "advice": "留一点余温给别人，不必每件事都烧到最旺。",
+      "remind": "低谷时的恢复期，往往比你自己预计的长。",
+      "lore": "朱雀为四象之一，主南方。今人常用“涅槃重生”形容朱雀，其实涅槃是佛教传入后与凤凰形象合流的说法，并非朱雀原义。",
+      "temperament": "多血质",
+      "temperamentNote": "情绪鲜明、能量外放，燃烧感强；过热之后需要一段冷却期。",
+      "social": {
+        "play": "带劲、有感染力，能把事情推到台面上。",
+        "avoid": "别用冷淡回应你的热情，也别把直白当成攻击。",
+        "tip": "把“我只是直接”换成“我说说我的感受”，杀伤力会小很多。"
+      },
+      "rarity": 9.5,
+      "mbtiLike": [
+        "ESFP",
+        "ENFJ",
+        "ESTP"
+      ],
+      "signLike": [
+        "狮子",
+        "白羊",
+        "射手"
+      ]
+    },
+    {
+      "emoji": "🦌",
+      "name": "九色鹿·渡人",
+      "keywords": [
+        "善意",
+        "守护",
+        "共情"
+      ],
+      "read": "前世设定：你曾在河边救过落水的人，不求回报，只求他别说出去。今生映照：你习惯先伸手，别人有难时你很难装作没看见。这份善意让你被信任，也让你常常承接了本不该你承担的部分。",
+      "advice": "帮之前先问一句“你需要我做什么”，能省掉一半消耗。",
+      "remind": "先照顾自己的余量，善意才不会是勉强。",
+      "lore": "九色鹿出自佛教本生故事《九色鹿经》，敦煌莫高窟第 257 窟有北魏壁画《九色鹿王本生》。",
+      "temperament": "抑郁质偏黏液质",
+      "temperamentNote": "感受细腻、投入深，先共情再思考；被辜负之后会收得很快。",
+      "social": {
+        "play": "让人敢靠过来说话，你在场本身就是安慰。",
+        "avoid": "别利用你的心软，也别把“她会帮”当成默认。",
+        "tip": "答应之前先看自己的余量，再决定帮到哪一步。"
+      },
+      "rarity": 21,
+      "mbtiLike": [
+        "INFJ",
+        "ISFJ",
+        "INFP"
+      ],
+      "signLike": [
+        "巨蟹",
+        "双鱼",
+        "天秤"
+      ]
+    },
+    {
+      "emoji": "🐢",
+      "name": "玄武·守界",
+      "keywords": [
+        "沉稳",
+        "边界",
+        "镇守"
+      ],
+      "read": "前世设定：你曾是北方的玄武，龟身蛇尾，守在边界上，谁也越不过去。今生映照：你的边界感很强，什么能进、什么不能进，心里有一条线。你看着慢，其实是在替所有人守住那条不该被破的规矩。",
+      "advice": "把界线提前说出来，比事后硬拒绝省事得多。",
+      "remind": "守住边界的同时，别把真正亲近的人也挡住。",
+      "lore": "玄武为四象之一，主北方，形象为龟蛇合体；“镇守北方、主水与长生”是后世术数与道教体系的演绎。",
+      "temperament": "黏液质",
+      "temperamentNote": "情绪稳、耐受强，靠边界换安全感；被越过界线时反应会突然变硬。",
+      "social": {
+        "play": "稳、守约，能长期待在同一个位置上。",
+        "avoid": "别试探你的底线，也别催你立刻表态。",
+        "tip": "用“我这边的规矩是……”开头，比直接拒绝更好接。"
+      },
+      "rarity": 14.5,
+      "mbtiLike": [
+        "ISTJ",
+        "INTJ",
+        "ISFJ"
+      ],
+      "signLike": [
+        "摩羯",
+        "金牛",
+        "天蝎"
+      ]
+    },
+    {
+      "emoji": "📖",
+      "name": "白泽·通晓",
+      "keywords": [
+        "博闻",
+        "查证",
+        "洞察"
+      ],
+      "read": "前世设定：你曾是能说出万物名字的白泽，见过的怪事比谁都多。今生映照：你收集信息、查证细节的劲头很强，别人问一句，你能答出三层。这种博闻让你显得可靠，也容易在闲聊里不小心把话题讲得太重。",
+      "advice": "讲之前先问对方要几层，别一次给完。",
+      "remind": "信息不足时你宁愿不动，但有些事先做起来才知道。",
+      "lore": "白泽见于《山海经》注疏与《軒轅本紀》一类记载，传说能言语、通万物之情；敦煌遗书中有《白泽精怪图》。",
+      "temperament": "黏液质偏抑郁质",
+      "temperamentNote": "靠理解世界获得安全感，喜欢把事弄明白；判断前需要足够的依据。",
+      "social": {
+        "play": "什么都能聊两句，而且答得出处。",
+        "avoid": "别拿未经核实的说法糊弄你。",
+        "tip": "把结论放前面，背景放后面，听众才跟得住。"
+      },
+      "rarity": 8,
+      "mbtiLike": [
+        "INTP",
+        "INTJ",
+        "ISTJ"
+      ],
+      "signLike": [
+        "处女",
+        "水瓶",
+        "天蝎"
+      ]
+    },
+    {
+      "emoji": "🐋",
+      "name": "鲲·潜渊",
+      "keywords": [
+        "沉潜",
+        "格局",
+        "慢热"
+      ],
+      "read": "前世设定：你曾是北冥里那只不知道几千里的鲲，安静地长成一片海。今生映照：你不急着证明什么，更愿意把时间花在会长大的事上。别人看你像在发呆，其实你在等一个足够大的机会。",
+      "advice": "定期说一句你在等什么，别人就不会误判你在躺平。",
+      "remind": "格局大是好事，但别把所有小事都推给“以后再说”。",
+      "lore": "“北冥有鱼，其名为鲲”出自《庄子·逍遥游》；鲲化为鹏是同一篇的寓言，并非志怪式的神物谱录。",
+      "temperament": "抑郁质",
+      "temperamentNote": "内心世界很大，启动慢但一旦动起来规模惊人；外界的快节奏会持续消耗你。",
+      "social": {
+        "play": "看得远，能把别人只看到一步的事讲成三步。",
+        "avoid": "别用“你怎么还没动静”来催你。",
+        "tip": "把长期计划拆出一个近期动作，别人就能看见你的进度。"
+      },
+      "rarity": 6.5,
+      "mbtiLike": [
+        "INTP",
+        "INFJ",
+        "INFP"
+      ],
+      "signLike": [
+        "双鱼",
+        "水瓶",
+        "摩羯"
+      ]
+    },
+    {
+      "emoji": "🐦",
+      "name": "精卫·填海",
+      "keywords": [
+        "执念",
+        "不服输",
+        "长跑"
+      ],
+      "read": "前世设定：你曾衔着西山的木石去填东海，明知填不完，还是每天去。今生映照：你身上有股不服输的劲，认准的事哪怕暂时没回报，也要再往前推一点。这份倔强让你完成过别人早就放弃的事，也让你偶尔困在并不值得的事里。",
+      "advice": "定期问自己“还值不值得”，坚持和死磕是两回事。",
+      "remind": "停不下来的时候，先分清是在坚持目标，还是在跟自己较劲。",
+      "lore": "精卫出自《山海经·北山经》：炎帝之女女娃溺于东海，化为精卫，常衔西山之木石以堙于东海。",
+      "temperament": "胆汁质偏抑郁质",
+      "temperamentNote": "靠目标感驱动，越难越不肯退；真正停下来时会有明显的空落感。",
+      "social": {
+        "play": "不服输，答应你的事会一直做到。",
+        "avoid": "别用“没意义”评价你正在坚持的事。",
+        "tip": "把“我要填完海”拆成“今天填一块”，进度才看得见。"
+      },
+      "rarity": 10.5,
+      "mbtiLike": [
+        "INTJ",
+        "ISTJ",
+        "ENTJ"
+      ],
+      "signLike": [
+        "天蝎",
+        "摩羯",
+        "白羊"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "text": "一群人做事没方向时，我会主动站出来分一下谁负责什么。",
+      "result": 0
+    },
+    {
+      "text": "换一个场合，我会很快调整自己的说话方式。",
+      "result": 1
+    },
+    {
+      "text": "情绪上来的时候，我很难把它藏住。",
+      "result": 2
+    },
+    {
+      "text": "看到有人落单，我会想过去搭句话。",
+      "result": 3
+    },
+    {
+      "text": "别人想越过我定下的界线时，我会直接拦住。",
+      "result": 4
+    },
+    {
+      "text": "听到一个说不上来的说法，我会去查证它。",
+      "result": 5
+    },
+    {
+      "text": "我愿意把时间花在很久以后才有结果的事上。",
+      "result": 6
+    },
+    {
+      "text": "事情越难，我反而越想把它做完。",
+      "result": 7
+    },
+    {
+      "text": "出问题时，我第一反应是找解决方案，而不是先追责。",
+      "result": 0
+    },
+    {
+      "text": "我能在几句话里判断出对方想听什么。",
+      "result": 1
+    },
+    {
+      "text": "我喜欢的东西，会投入得很彻底。",
+      "result": 2
+    },
+    {
+      "text": "别人向我求助时，我很难说“不”。",
+      "result": 3
+    },
+    {
+      "text": "我不喜欢临时改变已经说好的安排。",
+      "result": 4
+    },
+    {
+      "text": "别人问我一件事，我常常能补充出背景和出处。",
+      "result": 5
+    },
+    {
+      "text": "我不急着证明自己，先看这件事能长多大。",
+      "result": 6
+    },
+    {
+      "text": "别人都放弃的事，我会想再试一次。",
+      "result": 7
+    },
+    {
+      "text": "被依赖的时候，我会觉得这是应该的。",
+      "result": 0
+    },
+    {
+      "text": "我偶尔会用玩笑把真正的意思藏起一半。",
+      "result": 1
+    },
+    {
+      "text": "我讨厌不温不火的处理方式。",
+      "result": 2
+    },
+    {
+      "text": "我会记得别人很久以前帮过我的小事。",
+      "result": 3
+    },
+    {
+      "text": "我需要很长的观察期，才会真的信任一个人。",
+      "result": 4
+    },
+    {
+      "text": "我很难接受“大概就是这样”的说法。",
+      "result": 5
+    },
+    {
+      "text": "在陌生的群体里，我通常话很少。",
+      "result": 6
+    },
+    {
+      "text": "我一旦开始，就很难中途放下。",
+      "result": 7
+    }
+  ]
+};
+/* @quiz-data-end */
+
+/* @score-core-start */
+function computeScores(quiz, answers) {
+  const resultCount = quiz.results.length;
+  const scores = new Array(resultCount).fill(0);
+  const maxScores = new Array(resultCount).fill(0);
+  const topOption = quiz.options.reduce(function (m, o) { return Math.max(m, o.score); }, 0);
+  quiz.questions.forEach(function (q, i) {
+    maxScores[q.result] += topOption;
+    const a = answers[i];
+    if (a === null || a === undefined) return;
+    scores[q.result] += quiz.options[a].score;
+  });
+  const best = Math.max.apply(null, scores);
+  const winners = [];
+  for (let i = 0; i < resultCount; i++) if (scores[i] === best) winners.push(i);
+  let mode = "unique";
+  if (winners.length === resultCount) mode = "all-equal";
+  else if (winners.length > 1) mode = "tie";
+  const answered = answers.filter(function (a) { return a !== null && a !== undefined; }).length;
+  return {
+    scores: scores,
+    maxScores: maxScores,
+    best: best,
+    winners: winners,
+    mode: mode,
+    answered: answered,
+    complete: answered === quiz.questions.length
+  };
+}
+/* @score-core-end */
+
+var state = {
+  view: "home",
+  index: 0,
+  answers: new Array(QUIZ.questions.length).fill(null),
+  showAll: false,
+  result: null,
+  mbti: [],
+  sign: null
+};
+
+var app = document.getElementById("app");
+var PIE_COLORS = ["#3b6b4c", "#68967a", "#8fae9b", "#b7c9c0", "#d9b45e", "#c9a45c", "#7fa8c9", "#a9c3d8"];
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+
+function mbtiType() {
+  return state.mbti.length === 4 ? state.mbti.join("") : "";
+}
+
+function homeHTML() {
+  return '<section class="card">' +
+    "<h1>" + esc(QUIZ.title) + "</h1>" +
+    '<p class="meta">' + QUIZ.questions.length + " 道题 · " + QUIZ.results.length + " 种趣味结果 · 含 MBTI 与星座分析</p>" +
+    '<p class="intro">' + esc(QUIZ.intro) + "</p>" +
+    '<button class="primary" data-action="to-mbti">开始（约 1 分钟）</button>' +
+    '<p class="foot">' + esc(QUIZ.footer) + "</p>" +
+    "</section>";
+}
+
+function mbtiHTML() {
+  var pairs = QUIZ.mbtiPairs.map(function (p, i) {
+    var chosen = state.mbti[i];
+    return '<div class="pair">' +
+      '<button data-action="pick-axis" data-pair="' + i + '" data-val="' + p.a.charAt(0) + '"' + (chosen === p.a.charAt(0) ? ' class="on"' : "") + ">" + esc(p.a) + "</button>" +
+      '<button data-action="pick-axis" data-pair="' + i + '" data-val="' + p.b.charAt(0) + '"' + (chosen === p.b.charAt(0) ? ' class="on"' : "") + ">" + esc(p.b) + "</button>" +
+      "</div>";
+  }).join("");
+  var ready = state.mbti.length === 4;
+  return '<section class="card">' +
+    "<h1>先选你的 MBTI 倾向</h1>" +
+    '<p class="meta">四组各选一边，选完就能继续</p>' +
+    '<div class="pairs">' + pairs + "</div>" +
+    '<div class="row">' +
+    '<button class="ghost" data-action="to-home">返回</button>' +
+    '<button class="primary" data-action="to-sign"' + (ready ? "" : " disabled") + ">" + (ready ? "下一步：" + mbtiType() : "四组都要选") + "</button>" +
+    "</div></section>";
+}
+
+function signHTML() {
+  var names = Object.keys(QUIZ.signs);
+  var btns = names.map(function (n) {
+    return '<button data-action="pick-sign" data-sign="' + esc(n) + '"' + (state.sign === n ? ' class="on"' : "") + ">" + esc(n) + "</button>";
+  }).join("");
+  return '<section class="card">' +
+    "<h1>你的星座</h1>" +
+    '<p class="meta">MBTI 已记录：' + esc(mbtiType()) + "</p>" +
+    '<div class="signs">' + btns + "</div>" +
+    '<div class="row">' +
+    '<button class="ghost" data-action="to-mbti">返回</button>' +
+    '<button class="primary" data-action="start-quiz"' + (state.sign ? "" : " disabled") + ">开始答题</button>" +
+    "</div></section>";
+}
+
+function quizHTML() {
+  var i = state.index;
+  var q = QUIZ.questions[i];
+  var sel = state.answers[i];
+  var isLast = i === QUIZ.questions.length - 1;
+  var opts = QUIZ.options.map(function (o, idx) {
+    return '<button class="opt' + (sel === idx ? " on" : "") + '" data-action="pick" data-idx="' + idx + '">' + esc(o.label) + "</button>";
+  }).join("");
+  return '<section class="card">' +
+    '<p class="qnum">第 ' + (i + 1) + " 题 / 共 " + QUIZ.questions.length + " 题</p>" +
+    '<p class="qtext">' + esc(q.text) + "</p>" +
+    '<div class="opts">' + opts + "</div>" +
+    '<div class="row">' +
+    '<button class="ghost" data-action="prev"' + (i === 0 ? " disabled" : "") + ">上一题</button>" +
+    '<button class="primary" data-action="' + (isLast ? "finish" : "next") + '"' + (sel === null ? " disabled" : "") + ">" + (isLast ? "查看结果" : "下一题") + "</button>" +
+    "</div></section>";
+}
+
+function artHTML(i, name) {
+  var c1 = PIE_COLORS[i % PIE_COLORS.length];
+  var c2 = PIE_COLORS[(i + 3) % PIE_COLORS.length];
+  var emoji = QUIZ.results[i].emoji;
+  return '<div class="art"><svg viewBox="0 0 300 120" width="300" height="120" role="img" aria-label="' + esc(name) + ' 主题卡">' +
+    '<defs><linearGradient id="g' + i + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+    '<rect x="0" y="0" width="300" height="120" rx="16" fill="url(#g' + i + ')"/>' +
+    '<circle cx="248" cy="26" r="34" fill="#ffffff" fill-opacity="0.14"/>' +
+    '<circle cx="40" cy="104" r="26" fill="#ffffff" fill-opacity="0.10"/>' +
+    '<circle cx="126" cy="18" r="10" fill="#ffffff" fill-opacity="0.10"/>' +
+    '<text x="18" y="76" font-size="46">' + emoji + "</text>" +
+    '<text x="86" y="62" font-size="20" fill="#ffffff" font-family="system-ui,sans-serif">' + esc(name) + "</text>" +
+    '<text x="86" y="86" font-size="12" fill="#ffffff" fill-opacity="0.8" font-family="system-ui,sans-serif">' + esc(QUIZ.results[i].keywords.join(" · ")) + "</text>" +
+    "</svg></div>";
+}
+
+function sectionsHTML(i) {
+  var r = QUIZ.results[i];
+  var out = "";
+  if (r.lore) {
+    out += '<div class="sec"><h3>神话出处</h3><p>' + esc(r.lore) + "</p></div>";
+  }
+  if (r.temperament) {
+    out += '<div class="sec"><h3>气质解码</h3><p><span class="tagline">' + esc(r.temperament) + "</span></p>" +
+      (r.temperamentNote ? "<p>" + esc(r.temperamentNote) + "</p>" : "") + "</div>";
+  }
+  if (r.social) {
+    out += '<div class="sec"><h3>社交指南</h3><ul>' +
+      (r.social.play ? "<li><b>你带来的：</b>" + esc(r.social.play) + "</li>" : "") +
+      (r.social.avoid ? "<li><b>别对你：</b>" + esc(r.social.avoid) + "</li>" : "") +
+      (r.social.tip ? "<li><b>可以试试：</b>" + esc(r.social.tip) + "</li>" : "") +
+      "</ul></div>";
+  }
+  if (typeof r.rarity === "number") {
+    out += '<div class="sec"><h3>趣味稀缺度</h3><div class="rarity">按本测试的设定，这一类型约占 <b>' + r.rarity.toFixed(1) + "%</b>" +
+      '<p class="note">这是本测试的趣味设定值，不是人口统计结论，也不代表优劣。</p></div></div>';
+  }
+  return out;
+}
+
+function comboHTML(i) {
+  var r = QUIZ.results[i];
+  var type = mbtiType();
+  var sign = state.sign;
+  var letters = type.split("");
+  var axisText = letters.map(function (L) { return QUIZ.mbtiAxes[L]; }).filter(Boolean).join("");
+  var signText = QUIZ.signs[sign] || "";
+
+  var match = "这一组合里，几种特质在拉不同的方向，反而让你在不同场合都有可用的那一面。";
+  if (Array.isArray(r.mbtiLike) && r.mbtiLike.indexOf(type) >= 0) {
+    match = "你的 MBTI 与这类动物塑常见的类型吻合，别人通常很快就知道怎么和你相处。";
+  } else if (Array.isArray(r.signLike) && r.signLike.indexOf(sign) >= 0) {
+    match = "你的星座正好落在这类动物塑常见的组合里，气质上更容易自洽。";
+  }
+
+  return '<div class="sec"><h3>综合分析</h3>' +
+    '<p class="combo">' + esc(QUIZ.results[i].emoji + " " + r.name + " × " + type + " × " + sign + "座") + "</p>" +
+    (axisText ? "<p>" + esc(axisText) + "</p>" : "") +
+    (signText ? "<p>" + esc(signText) + "</p>" : "") +
+    "<p>" + esc(match) + "</p></div>";
+}
+
+function cardHTML(i) {
+  var r = QUIZ.results[i];
+  return artHTML(i, r.name) +
+    '<div class="card-result">' +
+    "<h2>" + esc(r.emoji) + " " + esc(r.name) + "</h2>" +
+    '<p class="kw">关键词：' + esc(r.keywords.join("、")) + "</p>" +
+    "<p>" + esc(r.read) + "</p>" +
+    "<p><strong>小建议：</strong>" + esc(r.advice) + "</p>" +
+    "<p><strong>可以留意：</strong>" + esc(r.remind) + "</p>" +
+    "</div>" + sectionsHTML(i) + comboHTML(i);
+}
+
+function signElement(sign) {
+  var fire = ["白羊", "狮子", "射手"], earth = ["金牛", "处女", "摩羯"], air = ["双子", "天秤", "水瓶"];
+  if (fire.indexOf(sign) >= 0) return "火";
+  if (earth.indexOf(sign) >= 0) return "土";
+  if (air.indexOf(sign) >= 0) return "风";
+  return "水";
+}
+
+function radarHTML(winner) {
+  if (state.mbti.length < 4 || !state.sign) return "";
+  var r = QUIZ.results[winner] || QUIZ.results[0];
+  var el = signElement(state.sign);
+  var elVal = { 火: 0.82, 土: 0.62, 风: 0.74, 水: 0.56 }[el];
+  var rarity = typeof r.rarity === "number" ? r.rarity : 12.5;
+  var axes = [
+    { label: "社交能量", v: state.mbti[0] === "E" ? 0.82 : 0.32 },
+    { label: "探索倾向", v: state.mbti[1] === "N" ? 0.78 : 0.36 },
+    { label: "理性决策", v: state.mbti[2] === "T" ? 0.78 : 0.36 },
+    { label: "计划性", v: state.mbti[3] === "J" ? 0.76 : 0.34 },
+    { label: el + "元素气质", v: elVal },
+    { label: "独特度", v: Math.max(0.25, Math.min(0.95, rarity / 22)) }
+  ];
+
+  var cx = 130, cy = 122, R = 72;
+  function pct(f, i, total) {
+    var a = -Math.PI / 2 + (Math.PI * 2 * i) / total;
+    return [(cx + R * f * Math.cos(a)).toFixed(1), (cy + R * f * Math.sin(a)).toFixed(1)];
+  }
+
+  var grids = [0.25, 0.5, 0.75, 1].map(function (f) {
+    var pts = axes.map(function (_, i) { return pct(f, i, axes.length).join(","); }).join(" ");
+    return '<polygon points="' + pts + '" fill="none" stroke="#cfe0d6" stroke-width="1"/>';
+  }).join("");
+
+  var spokes = axes.map(function (_, i) {
+    var p = pct(1, i, axes.length);
+    return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#dbe7df" stroke-width="1"/>';
+  }).join("");
+
+  var shape = axes.map(function (a, i) { return pct(Math.max(0.08, a.v), i, axes.length).join(","); }).join(" ");
+  var labels = axes.map(function (a, i) {
+    var rad = -Math.PI / 2 + (Math.PI * 2 * i) / axes.length;
+    var lx = (cx + (R + 22) * Math.cos(rad)).toFixed(1);
+    var ly = (cy + (R + 22) * Math.sin(rad)).toFixed(1);
+    var anchor = Math.cos(rad) > 0.3 ? "start" : Math.cos(rad) < -0.3 ? "end" : "middle";
+    return '<text x="' + lx + '" y="' + ly + '" font-size="10" fill="#4a6b56" text-anchor="' + anchor + '">' + esc(a.label) + "</text>";
+  }).join("");
+
+  return '<figure class="radar">' +
+    '<p class="radar-title">多维图谱</p>' +
+    '<svg viewBox="0 0 260 250" width="260" height="250" role="img" aria-label="多维图谱">' +
+    grids + spokes +
+    '<polygon points="' + shape + '" fill="#68967a" fill-opacity="0.35" stroke="#3b6b4c" stroke-width="2"/>' +
+    labels +
+    "</svg>" +
+    '<p class="radar-note">依据你选的 MBTI、星座与本次结果换算，数值为相对强弱，不是能力评分。</p>' +
+    "</figure>";
+}
+
+function pieHTML(res) {  var total = res.scores.reduce(function (a, b) { return a + b; }, 0);
+  if (total <= 0) return "";
+
+  var R = 46, cx = 60, cy = 60;
+  var start = -Math.PI / 2;
+  var slices = "";
+
+  res.scores.forEach(function (score, i) {
+    var frac = score / total;
+    if (frac <= 0) return;
+    var end = start + frac * Math.PI * 2;
+    var isWinner = res.winners.indexOf(i) >= 0;
+    var fill = PIE_COLORS[i % PIE_COLORS.length];
+    var opacity = isWinner ? "1" : "0.45";
+
+    if (frac >= 0.9999) {
+      slices += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + fill + '" fill-opacity="' + opacity + '"/>';
+    } else {
+      var x0 = (cx + R * Math.cos(start)).toFixed(2);
+      var y0 = (cy + R * Math.sin(start)).toFixed(2);
+      var x1 = (cx + R * Math.cos(end)).toFixed(2);
+      var y1 = (cy + R * Math.sin(end)).toFixed(2);
+      var large = frac > 0.5 ? 1 : 0;
+      slices += '<path d="M' + cx + " " + cy + " L" + x0 + " " + y0 + " A" + R + " " + R + " 0 " + large + " 1 " + x1 + " " + y1 + ' Z" fill="' + fill + '" fill-opacity="' + opacity + '"/>';
+    }
+    start = end;
+  });
+
+  var legend = QUIZ.results.map(function (r, i) {
+    var isWinner = res.winners.indexOf(i) >= 0;
+    return '<li class="' + (isWinner ? "on" : "") + '">' +
+      '<span class="dot" style="background:' + PIE_COLORS[i % PIE_COLORS.length] + '"></span>' +
+      esc(r.name) + "</li>";
+  }).join("");
+
+  return '<figure class="pie">' +
+    '<svg viewBox="0 0 120 120" width="148" height="148" role="img" aria-label="本次作答分布">' + slices + "</svg>" +
+    '<figcaption><p class="pie-title">本次作答分布</p><ul class="pie-legend">' + legend + "</ul></figcaption>" +
+    "</figure>";
+}
+
+function resultHTML() {
+  var res = state.result;
+  var allIdx = QUIZ.results.map(function (_, i) { return i; });
+  var body = "";
+  var browse = "";
+
+  if (res.mode === "all-equal") {
+    body = '<p class="tip">' + esc(QUIZ.allSameTip) + "</p>" + allIdx.map(cardHTML).join("");
+  } else if (state.showAll) {
+    body = '<p class="tip">全部 ' + QUIZ.results.length + " 种风格都在这里，结论不变，同一内容不会重复出现。</p>" + allIdx.map(cardHTML).join("");
+  } else {
+    if (res.mode === "tie") body += '<p class="tip">' + esc(QUIZ.tieTip) + "</p>";
+    body += res.winners.map(cardHTML).join("");
+    browse = '<button class="ghost" data-action="browse">浏览全部 ' + QUIZ.results.length + " 种风格</button>";
+  }
+
+  return '<section class="card">' +
+    "<h1>你的结果</h1>" +
+    '<p class="meta">' + esc(mbtiType()) + " · " + esc(state.sign || "") + "座</p>" +
+    body +
+    radarHTML(res.winners[0]) +
+    pieHTML(res) +
+    '<div class="row">' + browse + '<button class="primary" data-action="restart">重新测试</button></div>' +
+    '<p class="foot">' + esc(QUIZ.footer) + "</p>" +
+    "</section>";
+}
+
+function render() {
+  if (state.view === "home") app.innerHTML = homeHTML();
+  else if (state.view === "mbti") app.innerHTML = mbtiHTML();
+  else if (state.view === "sign") app.innerHTML = signHTML();
+  else if (state.view === "quiz") app.innerHTML = quizHTML();
+  else app.innerHTML = resultHTML();
+}
+
+function restart() {
+  state.answers = new Array(QUIZ.questions.length).fill(null);
+  state.index = 0;
+  state.showAll = false;
+  state.result = null;
+  state.view = "quiz";
+  render();
+}
+
+app.addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  var action = btn.dataset.action;
+
+  if (action === "to-mbti") {
+    state.view = "mbti";
+  } else if (action === "to-home") {
+    state.view = "home";
+  } else if (action === "pick-axis") {
+    state.mbti[Number(btn.dataset.pair)] = btn.dataset.val;
+    state.mbti = state.mbti.slice(0, 4);
+    render();
+    return;
+  } else if (action === "to-sign") {
+    if (state.mbti.length < 4) return;
+    state.view = "sign";
+  } else if (action === "pick-sign") {
+    state.sign = btn.dataset.sign;
+    render();
+    return;
+  } else if (action === "start-quiz") {
+    if (!state.sign) return;
+    state.view = "quiz";
+    state.index = 0;
+  } else if (action === "pick") {
+    state.answers[state.index] = Number(btn.dataset.idx);
+    render();
+    return;
+  } else if (action === "next") {
+    if (state.answers[state.index] === null) return;
+    state.index = Math.min(state.index + 1, QUIZ.questions.length - 1);
+  } else if (action === "prev") {
+    state.index = Math.max(state.index - 1, 0);
+  } else if (action === "finish") {
+    if (state.answers.some(function (a) { return a === null; })) return;
+    state.result = computeScores(QUIZ, state.answers);
+    state.showAll = false;
+    state.view = "result";
+  } else if (action === "browse") {
+    state.showAll = true;
+  } else if (action === "restart") {
+    restart();
+    return;
+  }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
